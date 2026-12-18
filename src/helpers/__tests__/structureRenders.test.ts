@@ -31,6 +31,14 @@ describe("getGeneradorParams", () => {
     expect(p.get("cerr")).toBe("0");
   });
 
+  it("cada lado por separado: laterales sin chapa y frente/fondo cerrados", () => {
+    const p = getGeneradorParams({ ...base, height: 2, enclousure_height: [0, 0, 2, 2] });
+    expect(p.get("cerrIzq")).toBe("2");
+    expect(p.get("cerrDer")).toBe("2");
+    expect(p.get("cerrFrente")).toBe("0");
+    expect(p.get("cerrFondo")).toBe("0");
+  });
+
   it("tinglado: sin chapa lateral ni portón", () => {
     const p = getGeneradorParams({ ...base, structure_type: "Tinglado" });
     expect(p.get("cerr")).toBe("5");

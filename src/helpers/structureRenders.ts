@@ -72,6 +72,21 @@ export const getGeneradorParams = (
   }
   params.set("cerr", String(cerr));
 
+  // Cada lado por separado [izq, der, frente, fondo]: si un lado no lleva
+  // chapa (0 m), el generador no la dibuja (antes se tomaba el lado más alto
+  // para los cuatro y aparecían laterales con chapa que no se cotizaron).
+  if (budget.structure_type === "Galpón") {
+    const hs = budget.enclousure_height ?? [];
+    if (hs.length === 4) {
+      const desde = (m: number) =>
+        String(m > 0 ? Math.max(0, +(budget.height - m).toFixed(2)) : budget.height);
+      params.set("cerrIzq", desde(hs[0]));
+      params.set("cerrDer", desde(hs[1]));
+      params.set("cerrFrente", desde(hs[2]));
+      params.set("cerrFondo", desde(hs[3]));
+    }
+  }
+
   const gate = budget.gates_measurements?.[0];
   const hasGate =
     budget.structure_type === "Galpón" &&
