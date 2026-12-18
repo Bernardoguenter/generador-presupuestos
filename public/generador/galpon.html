@@ -124,14 +124,18 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
              perfil:{d:.35,b:.18,col:[18,35],cab:[20,45],txt:'Perfil U 1/8" + ángulo 1 1/4"x1/8"',perfil:true},
              alma:{d:.30,b:.15,col:[15,30],cab:[15,30],txt:'Alma llena (perfil W)',perfil:true}}[P.sistema]||null;
   const S=sec||{d:.3,b:.22,col:[22,30],cab:[22,30],txt:'Hierro torsionado',perfil:false};
+  // chapa por lado (izq, der, frente, fondo): desde qué altura arranca; si no viene, vale "cerr". >= alto = sin chapa en ese lado
+  const lado=k=>{ const v=q.get(k); const n=v===null||v===''?NaN:parseFloat(String(v).replace(',','.')); return n>=0?n:P.cerr; };
+  const CL=[lado('cerrIzq'),lado('cerrDer')], CC=[lado('cerrFrente'),lado('cerrFondo')];
   const filas=(h0,h1)=>{const r=[];for(let y=h0+.35;y<=h1-.1+1e-6;y+=1.0)r.push(+y.toFixed(2));return r;};
   const colores={cincalum:0xffffff,gris:0x9aa1a7,azul:0x3c6aa6,verde:0x4f8a5c,rojo:0xb0403a,blanco:0xf5f7f8,negro:0x3a3d40};
   window.REMECO_P=P;
   window.REMECO_G={L:P.ancho,LG:P.largo,H:P.alto,CAIDA,UNO,PERFIL:S.perfil,d:S.d,b:S.b,porticos:por,porton:{w:pw,h:ph},paso:.25,portonLat:null,
-    ZB:P.cerr,YLAT:filas(P.cerr,P.alto),YCARA:P.tipo==='tinglado'?[]:filas(P.cerr,P.alto+CAIDA),TINGLADO:P.tipo==='tinglado',ENTRE:true,CANALETA:null,COLOR:colores[P.color]||0xffffff};
+    ZB:P.cerr,YLAT:filas(P.cerr,P.alto),YCARA:P.tipo==='tinglado'?[]:filas(P.cerr,P.alto+CAIDA),
+    ZBL:CL,ZBC:CC,YLATS:CL.map(c=>filas(c,P.alto)),YCARAS:CC.map(c=>P.tipo==='tinglado'?[]:filas(c,P.alto+CAIDA)),TINGLADO:P.tipo==='tinglado',ENTRE:true,CANALETA:null,COLOR:colores[P.color]||0xffffff};
   window.REMECO_C={ancho:P.ancho,largo:P.largo,alto:P.alto,aguas:+P.aguas,pendiente:p,porticos:n,porton:pw?[pw,ph]:null,colSec:S.col,cabSec:S.cab,
-    correasCara:filas(P.cerr,P.alto).map(y=>y*100),correasLat:filas(P.cerr,P.alto).map(y=>y*100),sistema:S.txt,tipo:P.sistema,
-    chapaTxt:(P.color==='cincalum'?'cincalum':'chapa color '+P.color)+' n°25',cerrTxt:P.cerr>=P.alto?'sin chapa lateral':P.cerr>0?('desde '+String(P.cerr).replace('.',',')+' m'):'hasta el piso'};
+    correasCara:filas(P.cerr,P.alto).map(y=>y*100),correasLat:filas(Math.min(...CL),P.alto).map(y=>y*100),sistema:S.txt,tipo:P.sistema,
+    chapaTxt:(P.color==='cincalum'?'cincalum':'chapa color '+P.color)+' n°25',cerrTxt:Math.min(...CL)>=P.alto?(Math.min(...CC)>=P.alto?'sin chapa lateral':'sin chapa en los laterales, frente y fondo cerrados'):P.cerr>=P.alto?'sin chapa lateral':P.cerr>0?('desde '+String(P.cerr).replace('.',',')+' m'):'hasta el piso'};
 })();
 </script>
 <script>var module={exports:{}};
@@ -520,11 +524,13 @@ for(const side of (UNO?[1]:[1,-1])) for(let i=0;i<filasT;i++){
   const m=perfil(new THREE.Vector3(x,y,-.12),new THREE.Vector3(x,y,G.LG+.12),.10,.05);
   m.rotateZ(side>0? -Math.atan(s): Math.atan(s));
 }
-const ZB=(G.ZB||0)+.05; const filasDe=h=>{ if(G.YLAT) return G.YLAT.filter(y=>y<=h-.2+1e-6); const r=[]; for(let y=.3;y<=h-.2+1e-6;y+=1.05) r.push(y); return r;}; const filasLat=filasDe(G.H);
+const ZB=(G.ZB||0)+.05; const ZBL=(G.ZBL||[G.ZB||0,G.ZB||0]).map(z=>z+.05), ZBC=(G.ZBC||[G.ZB||0,G.ZB||0]).map(z=>z+.05);
+const filasDe=(h,i)=>{ const Y=(G.YLATS&&i!==undefined)?G.YLATS[i]:G.YLAT; if(Y) return Y.filter(y=>y<=h-.2+1e-6); const r=[]; for(let y=.3;y<=h-.2+1e-6;y+=1.05) r.push(y); return r;}; const filasLat=filasDe(G.H,0);
 const yCorreasCara=[]; if(G.YCARA) yCorreasCara.push(...G.YCARA); else for(let y=.3;y<=Yr;y+=1.05) yCorreasCara.push(y);
+const yCorreasCaraDe=i=>G.YCARAS?G.YCARAS[i]:yCorreasCara;
 const PL = G.portonLat && G.portonLat.w ? G.portonLat : null;
 const zl0 = PL ? PL.zc-PL.w/2 : 0, zl1 = PL ? PL.zc+PL.w/2 : 0;
-for(const [x,h] of [[G.ENTRE?.05:-.025,Ye],[G.ENTRE?G.L-.05:G.L+.025,UNO?Yr:Ye]]){ for(const y of filasDe(h)){
+for(const [x,h,i] of [[G.ENTRE?.05:-.025,Ye,0],[G.ENTRE?G.L-.05:G.L+.025,UNO?Yr:Ye,1]]){ for(const y of filasDe(h,i)){
   if(PL && x<0 && y<PL.h+.3){ perfil(new THREE.Vector3(x,y,0),new THREE.Vector3(x,y,zl0-.12),.05,.10); perfil(new THREE.Vector3(x,y,zl1+.12),new THREE.Vector3(x,y,G.LG),.05,.10); }
   else perfil(new THREE.Vector3(x,y,0),new THREE.Vector3(x,y,G.LG),.05,.10); } }
 if(PL){ // jambas, dintel y guía del portón lateral
@@ -532,14 +538,14 @@ if(PL){ // jambas, dintel y guía del portón lateral
   perfil(new THREE.Vector3(-.03,PL.h+.12,zl0-.12),new THREE.Vector3(-.03,PL.h+.12,zl1+.12),.12,.10,mHierro);
   perfil(new THREE.Vector3(-.2,PL.h+.03,zl0-PL.w/2-.15),new THREE.Vector3(-.2,PL.h+.03,zl1+PL.w/2+.15),.05,.05);
 }
-function correasCara(z, cols, conPorton){
+function correasCara(z, cols, conPorton, iCara){ const yCorreasCara=yCorreasCaraDe(iCara||0);
   const edges=[G.d,...cols.flatMap(x=>[x,x+G.b]),G.L-G.d];
   for(let k=0;k<edges.length;k+=2){ const a=edges[k],c=edges[k+1];
     for(const y of yCorreasCara){ if(conPorton && a>=xp0-.01 && c<=xp1+.01 && y<G.porton.h+.3) continue;
       const lim=Math.min(ybot(a),ybot(c))-.15; if(y>lim) continue;
       perfil(new THREE.Vector3(a,y,z),new THREE.Vector3(c,y,z),.05,.10);} }
 }
-correasCara(-.025,colFrente,HASP); correasCara(G.LG+.025,colFondo,false);
+correasCara(-.025,colFrente,HASP,0); correasCara(G.LG+.025,colFondo,false,1);
 if(HASP) perfil(new THREE.Vector3(xp0-G.b,G.porton.h+.12,-.03),new THREE.Vector3(xp1+G.b,G.porton.h+.12,-.03),.12,.10); // dintel
 if(HASP) perfil(new THREE.Vector3(xp0-G.porton.w/2-.15,G.porton.h+.03,-.2),new THREE.Vector3(xp1+G.porton.w/2+.15,G.porton.h+.03,-.2),.05,.05);
  // guía
@@ -589,18 +595,18 @@ if(!UNO) (function(){ const sh=new THREE.Shape(); sh.moveTo(-.18,-.036); sh.line
   const g=new THREE.ExtrudeGeometry(sh,{depth:G.LG+.24,bevelEnabled:false}); const m=new THREE.Mesh(g,mPerfil);
   m.position.set(G.L/2,Yr+.125,-.12); m.castShadow=true; chapas.add(m);})();
 // laterales
-if(!G.TINGLADO) for(const [x,h] of [[-.11,Ye],[G.L+.11,UNO?Yr:Ye]]){
+if(!G.TINGLADO) for(const [x,h,i] of [[-.11,Ye,0],[G.L+.11,UNO?Yr:Ye,1]]){ const ZB=ZBL[i]; if(ZB>=h-.05) continue;
   if(PL && x<0){ const zs=[...new Set([...muestras(-.11,G.LG+.11,.5),zl0-.001,zl0+.001,zl1-.001,zl1+.001])].sort((a,b)=>a-b);
     franja(zs.map(z=>[z,[x,(z>zl0&&z<zl1)?PL.h+.2:.05,z],[x,h+.08,z]])); }
   else franja(muestras(-.11,G.LG+.11,1).map(z=>[z,[x,ZB,z],[x,h+.08,z]])); }
 // frente y fondo, hasta la línea del techo; arriba del portón arranca sobre el dintel
-function testero(z, conPorton){
+function testero(z, conPorton, ZB){ if(ZB===undefined) ZB=ZBC[0];
   const xs=[...new Set([...muestras(-.11,G.L+.11,.25),G.L/2, ...(conPorton?[xp0-.001,xp0+.001,xp1-.001,xp1+.001]:[])])].sort((a,b)=>a-b);
   franja(xs.map(x=>{ const xc=Math.min(Math.max(x,0),G.L), top=ytop(xc)+.07;
     const base = conPorton && x>xp0 && x<xp1 ? Math.max(G.porton.h+.2,ZB) : ZB; return [x,[x,base,z],[x,top,z]]; }));
 }
 // tinglado: sin chapa en frente, fondo ni en el pico
-if(!G.TINGLADO){ testero(-.11,HASP); testero(G.LG+.11,false); }
+if(!G.TINGLADO){ if(ZBC[0]<Ye-.05) testero(-.11,HASP,ZBC[0]); if(ZBC[1]<Ye-.05) testero(G.LG+.11,false,ZBC[1]); }
 // terminaciones: esquineros (ángulo) de 10 x 10 cm
 const mTerm = new THREE.MeshStandardMaterial({color:0xe2e7eb, metalness:.92, roughness:.22, envMapIntensity:1.1});
 const T10=.10, TE=.006;
@@ -610,7 +616,9 @@ function placa(A,B,alto,ancho){ // placa a lo largo de A->B (alto: perpendicular
   m.position.copy(A).add(B).multiplyScalar(.5); m.lookAt(B); m.castShadow=true; m.receiveShadow=true; chapas.add(m); return m; }
 // 1) esquinas verticales: ángulo 10x10 que tapa el encuentro de lateral con frente/fondo
 if(!G.TINGLADO) for(const [x,z,sx,sz] of [[-.11,-.11,1,1],[G.L+.11,-.11,-1,1],[-.11,G.LG+.11,1,-1],[G.L+.11,G.LG+.11,-1,-1]]){
-  const hTop=(UNO&&sx<0)?Yr+.03:Ye, h=hTop+.09-ZB, yc=ZB+h/2, xo=x-sx*.012, zo=z-sz*.012;
+  const hTop=(UNO&&sx<0)?Yr+.03:Ye, zl=ZBL[sx>0?0:1], zc=ZBC[sz>0?0:1], conLat=zl<hTop-.05, conCara=zc<hTop-.05;
+  if(!conLat||!conCara) continue; // esquinero solo donde se juntan dos chapas
+  const ZB=Math.max(zl,zc), h=hTop+.09-ZB, yc=ZB+h/2, xo=x-sx*.012, zo=z-sz*.012;
   const a=new THREE.Mesh(new THREE.BoxGeometry(T10,h,TE),mTerm); a.position.set(xo+sx*(T10/2-.006),yc,zo); // sobre frente/fondo
   const b=new THREE.Mesh(new THREE.BoxGeometry(TE,h,T10),mTerm); b.position.set(xo,yc,zo+sz*(T10/2-.006)); // sobre lateral
   for(const m of [a,b]){ m.castShadow=true; m.receiveShadow=true; chapas.add(m); }
