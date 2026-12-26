@@ -3,7 +3,7 @@ import {
   materialsMap,
   silosMap,
   VALID_FIBER_BASE_CAPACITIES,
-} from "./staticData";
+} from "./staticData.js";
 import type { GatesMeasurements, Silos } from "@/types";
 
 /**

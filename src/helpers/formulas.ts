@@ -1,4 +1,4 @@
-import { isEnclosureUniform } from "./formatData";
+import { isEnclosureUniform } from "./formatData.js";
 import type {
   Address,
   GatesMeasurements,
@@ -15,7 +15,7 @@ import type {
  * @param {number} gate_price - Price per square meter of gate.
  * @returns {number} Total gate price.
  */
-const calculateGatePrice = (
+export const calculateGatePrice = (
   gates_measurements: GatesMeasurements[],
   gate_price: number,
 ) => {
@@ -35,7 +35,7 @@ const calculateGatePrice = (
  * @param {number} gutter_price - Price per meter of gutter.
  * @returns {number} Total gutter price.
  */
-const calculalteGutterPrice = (
+export const calculalteGutterPrice = (
   gutter_metters: number,
   gutter_price: number,
 ) => {
@@ -97,7 +97,7 @@ export const calculateFreightPrice = (
  * @param {SolidWebPriceMap} solid_web_price_list - Price list mapping widths to prices.
  * @returns {number} Price per meter.
  */
-const calculateSolidWebStructure = (
+export const calculateSolidWebStructure = (
   width: number,
   solid_web_price_list: SolidWebPriceMap,
 ) => {
