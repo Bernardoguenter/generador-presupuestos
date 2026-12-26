@@ -1,0 +1,33 @@
+{
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.api.tsbuildinfo",
+    "target": "ES2022",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "skipLibCheck": true,
+    "baseUrl": ".",
+    "paths": { "@/*": ["src/*"] },
+    "moduleResolution": "bundler",
+    "verbatimModuleSyntax": true,
+    "moduleDetection": "force",
+    "noEmit": true,
+    "composite": true,
+    "allowImportingTsExtensions": true,
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+    "types": ["node", "google.maps"]
+  },
+  "include": [
+    "api",
+    "src/server",
+    "src/types/index.ts",
+    "src/helpers/formulas.ts",
+    "src/helpers/formatData.ts",
+    "src/helpers/staticData.ts",
+    "src/helpers/structureDefaults.ts",
+    "src/helpers/structureQuote.ts",
+    "src/common/lib/stats/numbering.ts"
+  ]
+}

@@ -1,5 +1,5 @@
 import { Routes, Route, Navigate, Outlet, useLocation } from "react-router";
-import { lazy, type ReactNode } from "react";
+import { lazy, Suspense, type ReactNode } from "react";
 
 // Layouts
 import { AppLayout, DefaultLayout } from "../layout";
@@ -19,6 +19,7 @@ const ChangePassword = lazy(() => import("../pages/account/ChangePassword"));
 const Calculator = lazy(() => import("../pages/budgets/calculator"));
 const BudgetHistory = lazy(() => import("../pages/budgets/history"));
 const BudgetDetail = lazy(() => import("../pages/budgets/budgetDetail"));
+const PublicBudgetPDF = lazy(() => import("../pages/budgets/publicPdf"));
 
 const CreateUser = lazy(() => import("../pages/users/createUsers"));
 const ListUsers = lazy(() => import("../pages/users/listUsers"));
@@ -156,6 +157,16 @@ export default function AppRoutes() {
           />
         </Route>
       </Route>
+
+      {/* PDF de un presupuesto del bot (link firmado, sin iniciar sesión) */}
+      <Route
+        path="/presupuesto/:id/pdf"
+        element={
+          <Suspense fallback={<FullPageLoader />}>
+            <PublicBudgetPDF />
+          </Suspense>
+        }
+      />
 
       {/* Rutas privadas */}
       <Route element={<RequireAuth />}>
